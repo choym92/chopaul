@@ -3,13 +3,14 @@ import { workQuery, authorBioQuery } from "@/lib/sanity/queries";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { Hero } from "@/components/home/hero";
+import { Now } from "@/components/home/now";
 import { SectionLabel } from "@/components/section-label";
 import { WorkIndex } from "@/components/work-index";
 import type { WorkEntry } from "@/lib/work";
 import { dotsFor } from "@/lib/writing-map";
 import { AboutSnippet } from "@/components/home/about-snippet";
 
-type AuthorBio = { bio: string; socialLinks?: { github?: string; linkedin?: string; email?: string } } | null;
+type AuthorBio = { bio: string; nowContent?: unknown[]; socialLinks?: { github?: string; linkedin?: string; email?: string } } | null;
 
 export default async function Home() {
   const [work, author] = await Promise.all([
@@ -49,6 +50,7 @@ export default async function Home() {
           }}
         />
         <Hero />
+        <Now content={author?.nowContent ?? null} />
         <section id="work" className="py-16 px-6 border-b border-divider scroll-mt-14">
           <div className="mx-auto max-w-[1200px]">
             <SectionLabel>Work</SectionLabel>

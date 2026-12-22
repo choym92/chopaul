@@ -14,7 +14,7 @@ export const workQuery = `
 
 export const authorBioQuery = `
   *[_type == "author"][0] {
-    bio, socialLinks
+    bio, socialLinks, nowContent
   }
 `;
 
