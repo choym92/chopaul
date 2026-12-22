@@ -60,6 +60,38 @@ function formatEducationDates(startDate?: string, endDate?: string) {
   return startYear === endYear ? `${endYear}` : `${startYear} \u2013 ${endYear}`;
 }
 
+function paragraphs(key: string, texts: string[]) {
+  return texts.map((text, i) => ({
+    _type: "block",
+    _key: `${key}-${i}`,
+    style: "normal",
+    markDefs: [],
+    children: [{ _type: "span", _key: `${key}-${i}-0`, text, marks: [] }],
+  }));
+}
+
+// Project entries kept in code. An entry with the same title in Sanity replaces
+// the one here, so this can be deleted once the entry is added in the Studio.
+const LOCAL_PROJECT_ENTRIES: { title: string; url?: string; description?: unknown[] }[] = [
+  {
+    title: "Self-Tuning Rover: Physical AI Agent",
+    description: paragraphs("rover", [
+      "A wheeled robot you talk to: it recognizes its owner by face, localizes and navigates with SLAM and an extended Kalman filter, and holds a spoken conversation. Person detection and face recognition run as TensorRT FP16 engines on an 8 GB Jetson GPU; speech and a Gemma LLM run locally on a Mac mini.",
+      "A memory layer is the foundation for self-improvement. In progress: the agent proposes edits to its own prompt, tools, memory and controller gains, and each edit is kept or reverted by replaying the robot\u2019s logs.",
+    ]),
+  },
+];
+
+function mergeProjectEntries(
+  entries: NonNullable<NonNullable<ResumeData>["projectEntries"]>
+) {
+  const titles = new Set(entries.map((entry) => entry.title));
+  return [
+    ...LOCAL_PROJECT_ENTRIES.filter((entry) => !titles.has(entry.title)),
+    ...entries,
+  ];
+}
+
 export default async function ResumePage() {
   const [resume, pdf] = await Promise.all([
     sanityFetch<ResumeData>({ query: resumeQuery, tags: ["resume"] }),
@@ -190,7 +222,7 @@ export default async function ResumePage() {
               Projects
             </h2>
             <div className="space-y-8">
-              {resume.projectEntries.map((entry, i) => (
+              {mergeProjectEntries(resume.projectEntries).map((entry, i) => (
                 <div key={i}>
                   <div className="flex items-baseline justify-between gap-4 mb-1">
                     <h3 className="text-text-primary text-sm font-medium">
