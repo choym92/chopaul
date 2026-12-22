@@ -70,11 +70,20 @@ function paragraphs(key: string, texts: string[]) {
   }));
 }
 
+type ProjectEntry = {
+  title: string;
+  url?: string;
+  linkLabel?: string;
+  description?: unknown[];
+};
+
 // Project entries kept in code. An entry with the same title in Sanity replaces
 // the one here, so this can be deleted once the entry is added in the Studio.
-const LOCAL_PROJECT_ENTRIES: { title: string; url?: string; description?: unknown[] }[] = [
+const LOCAL_PROJECT_ENTRIES: ProjectEntry[] = [
   {
     title: "Self-Tuning Rover: Physical AI Agent",
+    url: "https://www.chopaul.com/blog/i-wanted-jarvis",
+    linkLabel: "Blog post",
     description: paragraphs("rover", [
       "A wheeled robot you talk to: it recognizes its owner by face, localizes and navigates with SLAM and an extended Kalman filter, and holds a spoken conversation. Person detection and face recognition run as TensorRT FP16 engines on an 8 GB Jetson GPU; speech and a Gemma LLM run locally on a Mac mini.",
       "A memory layer is the foundation for self-improvement. In progress: the agent proposes edits to its own prompt, tools, memory and controller gains, and each edit is kept or reverted by replaying the robot\u2019s logs.",
@@ -84,7 +93,7 @@ const LOCAL_PROJECT_ENTRIES: { title: string; url?: string; description?: unknow
 
 function mergeProjectEntries(
   entries: NonNullable<NonNullable<ResumeData>["projectEntries"]>
-) {
+): ProjectEntry[] {
   const titles = new Set(entries.map((entry) => entry.title));
   return [
     ...LOCAL_PROJECT_ENTRIES.filter((entry) => !titles.has(entry.title)),
@@ -235,7 +244,7 @@ export default async function ResumePage() {
                         rel="noopener noreferrer"
                         className="text-text-faint text-xs whitespace-nowrap hover:text-text-primary transition-colors"
                       >
-                        {new URL(entry.url).hostname}
+                        {entry.linkLabel ?? new URL(entry.url).hostname}
                       </a>
                     )}
                   </div>
