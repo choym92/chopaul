@@ -6,7 +6,7 @@ import { Footer } from "@/components/footer";
 import { SectionLabel } from "@/components/section-label";
 import { WorkIndex } from "@/components/work-index";
 import type { WorkEntry } from "@/lib/work";
-import { dotsFor } from "@/lib/writing-map";
+import { mapFor } from "@/lib/writing-map";
 
 export const metadata: Metadata = {
   title: "Blog",
@@ -32,7 +32,7 @@ export default async function BlogPage() {
         {posts.length === 0 ? (
           <p className="text-text-muted text-sm">No posts yet.</p>
         ) : (
-          <WorkIndex entries={posts} dots={dotsFor(posts)} />
+          <WorkIndex entries={posts} map={mapFor(posts)} />
         )}
       </main>
       <Footer />

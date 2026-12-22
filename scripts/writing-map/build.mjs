@@ -1,5 +1,6 @@
 // Builds src/data/writing-map.json: one dot per paragraph of every post and project,
-// placed by text embedding + UMAP. Usage: npm install && npm run build
+// colored by topic (topics.json) and placed by text embedding + UMAP.
+// Usage: npm install && npm run build
 // Pass a JSON file of [{ slug, section, text }] to skip reading from Sanity.
 import fs from "node:fs";
 import { initModel } from "@energetic-ai/embeddings";
@@ -10,9 +11,12 @@ const PROJECT_ID = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "une0zsrz";
 const DATASET = process.env.NEXT_PUBLIC_SANITY_DATASET || "production";
 const OUT = new URL("../../src/data/writing-map.json", import.meta.url);
 
-const N_NEIGHBORS = 12;
-const MIN_DIST = 0.4;
-const SEED = 1;
+const TOPICS = JSON.parse(fs.readFileSync(new URL("topics.json", import.meta.url), "utf8"));
+
+const N_NEIGHBORS = 40;
+const MIN_DIST = 0.8;
+const SEED = 2;
+const TOPIC_PULL = 0.6; // how strongly a paragraph is pulled toward its topic, 0 = not at all
 const MIN_CHARS = 70;
 
 async function readSanity() {
@@ -58,17 +62,59 @@ function shorten(text) {
   return `${cut.slice(0, cut.lastIndexOf(" "))}\u2026`;
 }
 
+function topicOf({ slug, section }) {
+  const topic = TOPICS.sections[slug]?.[section] ?? TOPICS.defaults[slug];
+  if (!topic) throw new Error(`No topic for "${slug}". Add it to topics.json.`);
+  return topic;
+}
+
+// Finds a spot for each topic's name: near the middle of its dots, covering as few dots as possible.
+// Sizes are the desktop map in src/components/work-index.tsx.
+function placeLabels(dots) {
+  const WIDTH = 1136, HEIGHT = 276;
+  const placed = [];
+  const bySize = [...new Set(dots.map((dot) => dot.topic))]
+    .map((topic) => ({ topic, own: dots.filter((dot) => dot.topic === topic) }))
+    .sort((a, b) => a.own.length - b.own.length);
+  for (const { topic, own } of bySize) {
+    const mid = (key) => own.reduce((sum, dot) => sum + dot[key], 0) / own.length;
+    const cx = mid("x"), cy = mid("y");
+    const w = topic.length * 8 + 12, h = 22;
+    let best = null;
+    for (let x = 6; x <= 94; x += 0.5) {
+      for (let y = -4; y <= 104; y += 1) {
+        const near = (other, dx, dy) =>
+          Math.abs(((other.x - x) / 100) * WIDTH) < dx && Math.abs(((other.y - y) / 100) * HEIGHT) < dy;
+        const covered = dots.filter((dot) => near(dot, w / 2 + 5, h / 2 + 4)).length;
+        const clash = placed.filter((label) => near(label, (w + label.w) / 2 + 8, h + 4)).length;
+        const away = Math.hypot(((x - cx) / 100) * WIDTH, ((y - cy) / 100) * HEIGHT);
+        const cost = covered * 60 + clash * 1000 + away;
+        if (!best || cost < best.cost) best = { topic, x, y, w, cost };
+      }
+    }
+    placed.push(best);
+  }
+  return placed.map(({ topic, x, y }) => ({ topic, x, y }));
+}
+
 const items = process.argv[2] ? JSON.parse(fs.readFileSync(process.argv[2], "utf8")) : await readSanity();
 const model = await initModel(modelSource);
 const vectors = await model.embed(items.map(({ section, text }) => (section ? `${section}. ${text}` : text)));
+const topics = items.map(topicOf);
+const names = [...new Set(topics)];
+const nameVectors = await model.embed(names);
+const pulled = vectors.map((vector, i) => {
+  const name = nameVectors[names.indexOf(topics[i])];
+  return Array.from(vector, (value, j) => value + TOPIC_PULL * name[j]);
+});
 const points = new UMAP({
   nComponents: 2,
   nNeighbors: N_NEIGHBORS,
   minDist: MIN_DIST,
-  nEpochs: 600,
+  nEpochs: 500,
   random: seeded(SEED),
   distanceFn: cosineDistance,
-}).fit(vectors);
+}).fit(pulled);
 
 const scale = (axis) => {
   const values = points.map((point) => point[axis]);
@@ -80,12 +126,13 @@ const sx = scale(0);
 const sy = scale(1);
 const percent = (value) => Math.round(value * 1000) / 10;
 
-const dots = items.map(({ slug, section, text }, i) => ({
+const dots = items.map(({ slug, text }, i) => ({
   slug,
-  section,
+  topic: topics[i],
   text: shorten(text),
   x: percent(sx(points[i][0])),
   y: percent(1 - sy(points[i][1])),
 }));
-fs.writeFileSync(OUT, `[\n${dots.map((dot) => JSON.stringify(dot)).join(",\n")}\n]\n`);
+const rows = (list) => list.map((row) => `    ${JSON.stringify(row)}`).join(",\n");
+fs.writeFileSync(OUT, `{\n  "labels": [\n${rows(placeLabels(dots))}\n  ],\n  "dots": [\n${rows(dots)}\n  ]\n}\n`);
 console.log(`${dots.length} dots written`);

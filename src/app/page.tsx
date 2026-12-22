@@ -7,7 +7,7 @@ import { Now } from "@/components/home/now";
 import { SectionLabel } from "@/components/section-label";
 import { WorkIndex } from "@/components/work-index";
 import type { WorkEntry } from "@/lib/work";
-import { dotsFor } from "@/lib/writing-map";
+import { mapFor } from "@/lib/writing-map";
 import { AboutSnippet } from "@/components/home/about-snippet";
 
 type AuthorBio = { bio: string; nowContent?: unknown[]; socialLinks?: { github?: string; linkedin?: string; email?: string } } | null;
@@ -54,7 +54,7 @@ export default async function Home() {
         <section id="work" className="py-16 px-6 border-b border-divider scroll-mt-14">
           <div className="mx-auto max-w-[1200px]">
             <SectionLabel>Work</SectionLabel>
-            <WorkIndex entries={entries} dots={dotsFor(entries)} />
+            <WorkIndex entries={entries} map={mapFor(entries)} />
           </div>
         </section>
         <AboutSnippet bio={author?.bio ?? null} />

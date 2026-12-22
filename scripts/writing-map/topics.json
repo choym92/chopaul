@@ -1,0 +1,22 @@
+{
+  "defaults": {
+    "i-wanted-jarvis": "Robots",
+    "draftingalpha": "Reinforcement learning",
+    "chronos2-zero-shot-demand-forecasting-supply-chain": "Forecasting",
+    "ml-embedding-pipeline-financial-news-ranking": "Search and ranking",
+    "araverus": "Finance"
+  },
+  "sections": {
+    "i-wanted-jarvis": {
+      "The hardest part is memory": "LLMs and memory"
+    },
+    "ml-embedding-pipeline-financial-news-ranking": {
+      "LLM-Powered Search Query Optimization": "LLMs and memory",
+      "Thread Assignment: LLM Judge vs. Cosine Heuristic": "LLMs and memory",
+      "Thread Merge Protection": "LLMs and memory"
+    },
+    "araverus": {
+      "Story Threading (LLM Judge)": "LLMs and memory"
+    }
+  }
+}

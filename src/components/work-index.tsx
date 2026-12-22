@@ -1,8 +1,15 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { colorFor, hrefFor, labelFor, type MapDot, type WorkEntry } from "@/lib/work";
+import { colorFor, hrefFor, TOPICS, type MapDot, type WorkEntry } from "@/lib/work";
+import type { WritingMap } from "@/lib/writing-map";
 import { formatDate } from "@/lib/utils";
+
+// What is highlighted on the map: one topic, or everything from one post.
+type Active = { topic: string } | { slug: string } | null;
+
+const isActive = (active: Active, dot: MapDot) =>
+  active === null || ("topic" in active ? active.topic === dot.topic : active.slug === dot.slug);
 
 // Opens the page at the paragraph itself in browsers that support text fragments.
 function paragraphHref(entry: WorkEntry, dot: MapDot) {
@@ -12,25 +19,26 @@ function paragraphHref(entry: WorkEntry, dot: MapDot) {
 
 function WorkMap({
   entries,
-  dots,
+  map: { dots, labels },
   active,
   setActive,
 }: {
   entries: WorkEntry[];
-  dots: MapDot[];
-  active: string | null;
-  setActive: (slug: string | null) => void;
+  map: WritingMap;
+  active: Active;
+  setActive: (active: Active) => void;
 }) {
   const [hovered, setHovered] = useState<number | null>(null);
   const lastTapped = useRef<number | null>(null);
   const bySlug = new Map(entries.map((entry) => [entry.slug, entry]));
-  const mapped = entries.filter((entry) => dots.some((dot) => dot.slug === entry.slug));
+  const topics = TOPICS.filter((topic) => labels.some((label) => label.topic === topic));
+  const activeTopic = active && "topic" in active ? active.topic : null;
   const dot = hovered === null ? null : dots[hovered];
   const dotEntry = dot ? bySlug.get(dot.slug) : null;
 
   const show = (i: number) => {
     setHovered(i);
-    setActive(dots[i].slug);
+    setActive({ topic: dots[i].topic });
   };
   const clear = () => {
     setHovered(null);
@@ -39,23 +47,24 @@ function WorkMap({
 
   return (
     <div className="mb-14">
-      <div className="flex flex-wrap gap-x-6 gap-y-2 mb-3 font-mono text-xs">
-        {mapped.map((entry) => (
-          <a
-            key={entry.slug}
-            href={hrefFor(entry)}
-            onMouseEnter={() => setActive(entry.slug)}
-            onMouseLeave={() => setActive(null)}
-            className={`flex items-center gap-2 transition-colors ${
-              active === entry.slug ? "text-text-primary" : "text-text-secondary"
+      {/* Phones get this list; larger screens show the topic names on the map itself. */}
+      <div className="flex flex-wrap gap-x-5 gap-y-2 mb-3 font-mono text-xs md:hidden">
+        {topics.map((topic) => (
+          <button
+            key={topic}
+            type="button"
+            aria-pressed={activeTopic === topic}
+            onClick={() => {
+              setHovered(null);
+              setActive(activeTopic === topic ? null : { topic });
+            }}
+            className={`flex items-center gap-2 ${
+              activeTopic === topic ? "text-text-primary" : "text-text-secondary"
             }`}
           >
-            <span
-              className="w-2 h-2 rounded-full"
-              style={{ backgroundColor: colorFor(entry.slug) }}
-            />
-            {labelFor(entry)}
-          </a>
+            <span className="w-2 h-2 rounded-full" style={{ backgroundColor: colorFor(topic) }} />
+            {topic}
+          </button>
         ))}
       </div>
 
@@ -71,7 +80,7 @@ function WorkMap({
           {dots.map((d, i) => {
             const entry = bySlug.get(d.slug);
             if (!entry) return null;
-            const faded = active !== null && active !== d.slug;
+            const faded = !isActive(active, d);
             return (
               <a
                 key={i}
@@ -96,13 +105,32 @@ function WorkMap({
                   style={{
                     width: hovered === i ? 11 : 7,
                     height: hovered === i ? 11 : 7,
-                    backgroundColor: colorFor(d.slug),
+                    backgroundColor: colorFor(d.topic),
                     opacity: faded ? 0.15 : 0.85,
                   }}
                 />
               </a>
             );
           })}
+
+          {labels.map((label) => (
+            <span
+              key={label.topic}
+              onMouseEnter={() => {
+                setHovered(null);
+                setActive({ topic: label.topic });
+              }}
+              className="hidden md:block absolute z-[5] -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-sm bg-bg/85 px-1.5 text-sm font-medium cursor-default transition-opacity"
+              style={{
+                left: `${label.x}%`,
+                top: `${label.y}%`,
+                color: colorFor(label.topic),
+                opacity: activeTopic !== null && activeTopic !== label.topic ? 0.3 : 1,
+              }}
+            >
+              {label.topic}
+            </span>
+          ))}
 
           {dot && dotEntry && (
             <div
@@ -114,38 +142,40 @@ function WorkMap({
                   : { top: `calc(${dot.y}% + 12px)` }),
               }}
             >
-              <div className="font-mono text-[11px] mb-1" style={{ color: colorFor(dot.slug) }}>
-                {labelFor(dotEntry)}
-                {dot.section && <span className="text-text-muted"> · {dot.section}</span>}
+              <div className="font-mono text-[11px] mb-1" style={{ color: colorFor(dot.topic) }}>
+                {dot.topic}
               </div>
               <div className="text-text-secondary text-xs leading-relaxed">{dot.text}</div>
+              <div className="text-text-muted text-[11px] mt-1.5 truncate">{dotEntry.title}</div>
             </div>
           )}
         </div>
       </div>
 
       <p className="mt-3 text-text-muted text-xs">
-        Each dot is a paragraph, placed by its embedding. Dots that sit close together say similar
-        things.
+        Each dot is a paragraph from my writing, grouped by topic. Dots that sit close together say
+        similar things.
       </p>
     </div>
   );
 }
 
-export function WorkIndex({ entries, dots }: { entries: WorkEntry[]; dots: MapDot[] }) {
-  const [active, setActive] = useState<string | null>(null);
+export function WorkIndex({ entries, map }: { entries: WorkEntry[]; map: WritingMap }) {
+  const [active, setActive] = useState<Active>(null);
+  const topicsOf = (slug: string) =>
+    TOPICS.filter((topic) => map.dots.some((dot) => dot.slug === slug && dot.topic === topic));
 
   return (
     <>
-      {dots.length > 0 && (
-        <WorkMap entries={entries} dots={dots} active={active} setActive={setActive} />
+      {map.dots.length > 0 && (
+        <WorkMap entries={entries} map={map} active={active} setActive={setActive} />
       )}
       <ol>
         {entries.map((entry) => (
           <li key={`${entry.type}-${entry.slug}`} className="border-t border-border">
             <a
               href={hrefFor(entry)}
-              onMouseEnter={() => setActive(entry.slug)}
+              onMouseEnter={() => setActive({ slug: entry.slug })}
               onMouseLeave={() => setActive(null)}
               className="group grid md:grid-cols-[150px_minmax(0,720px)] gap-x-6 gap-y-2 py-7"
             >
@@ -162,13 +192,16 @@ export function WorkIndex({ entries, dots }: { entries: WorkEntry[]; dots: MapDo
                   </p>
                 )}
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-3 font-mono text-[11px] text-text-muted">
-                  <span className="flex items-center gap-2 text-text-secondary">
-                    <span
-                      className="w-2 h-2 rounded-full"
-                      style={{ backgroundColor: colorFor(entry.slug) }}
-                    />
-                    {entry.type === "post" ? "writing" : "project"}
-                  </span>
+                  {topicsOf(entry.slug).map((topic) => (
+                    <span key={topic} className="flex items-center gap-2 text-text-secondary">
+                      <span
+                        className="w-2 h-2 rounded-full"
+                        style={{ backgroundColor: colorFor(topic) }}
+                      />
+                      {topic}
+                    </span>
+                  ))}
+                  <span>{entry.type === "post" ? "writing" : "project"}</span>
                   {entry.tags?.slice(0, 5).map((tag) => <span key={tag}>{tag}</span>)}
                 </div>
               </div>

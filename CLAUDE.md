@@ -126,4 +126,4 @@ These defaults are optimized for AI coding agents (and humans) working on apps t
 
 ## Writing map
 
-The map on the home page and /blog is precomputed in `src/data/writing-map.json`: one dot per paragraph, placed by its text embedding (Universal Sentence Encoder Lite) and UMAP. After publishing a new post or project, regenerate it with `cd scripts/writing-map && npm install && npm run build`, add the short name and color in `src/lib/work.ts`, and commit. A post without dots still shows in the list.
+The map on the home page and /blog is precomputed in `src/data/writing-map.json`: one dot per paragraph, colored by topic and placed by its text embedding (Universal Sentence Encoder Lite) and UMAP. Visitors see topics, not project names. After publishing a new post or project, give it a topic in `scripts/writing-map/topics.json` (a section can have its own topic), regenerate the map with `cd scripts/writing-map && npm install && npm run build`, and commit. A new topic also needs a color in `src/lib/work.ts`. A post without dots still shows in the list.
