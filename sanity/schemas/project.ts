@@ -7,6 +7,11 @@ export const project = defineType({
   fields: [
     defineField({ name: "title", type: "string", validation: (r) => r.required() }),
     defineField({ name: "slug", type: "slug", options: { source: "title" }, validation: (r) => r.required() }),
+    defineField({
+      name: "date",
+      type: "date",
+      description: "Where the project sits in the list on the home page. Empty: the day it was added.",
+    }),
     defineField({ name: "featured", type: "boolean", initialValue: false }),
     defineField({ name: "description", type: "text", rows: 3 }),
     defineField({ name: "body", type: "blockContent" }),

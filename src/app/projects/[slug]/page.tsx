@@ -110,8 +110,8 @@ export default async function ProjectPage({
                   {
                     "@type": "ListItem",
                     position: 2,
-                    name: "Projects",
-                    item: `${process.env.NEXT_PUBLIC_SITE_URL || "https://chopaul.com"}/#projects`,
+                    name: "Work",
+                    item: `${process.env.NEXT_PUBLIC_SITE_URL || "https://chopaul.com"}/#work`,
                   },
                   {
                     "@type": "ListItem",
@@ -126,7 +126,7 @@ export default async function ProjectPage({
         <Breadcrumb
           items={[
             { label: "Home", href: "/" },
-            { label: "Projects", href: "/#projects" },
+            { label: "Work", href: "/#work" },
             { label: project.title },
           ]}
         />

@@ -1,14 +1,15 @@
 // Home page
-export const featuredProjectQuery = `
-  *[_type == "project" && featured == true] | order(order asc)[0] {
-    title, slug, description, techStack, links, image, order
-  }
-`;
-
-export const recentPostsQuery = `
-  *[_type == "post"] | order(publishedAt desc)[0...3] {
-    title, slug, excerpt, publishedAt, image
-  }
+// Writing and projects in one list, newest first. A project without its own date
+// uses the day it was added to the site.
+export const workQuery = `
+  *[_type in ["post", "project"]] {
+    "type": _type,
+    title,
+    "slug": slug.current,
+    "description": coalesce(excerpt, description),
+    "date": coalesce(publishedAt, date, _createdAt),
+    "tags": coalesce(tags, techStack)
+  } | order(date desc)
 `;
 
 export const authorBioQuery = `
@@ -55,13 +56,6 @@ export const resumeQuery = `
 export const resumePdfQuery = `
   *[_type == "author"][0] {
     "resumeUrl": resumePdf.asset->url
-  }
-`;
-
-// Other projects (non-featured, for home sidebar)
-export const otherProjectsQuery = `
-  *[_type == "project" && featured != true] | order(order asc) {
-    title, slug, description, image
   }
 `;
 

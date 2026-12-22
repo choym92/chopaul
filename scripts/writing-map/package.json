@@ -1,0 +1,14 @@
+{
+  "name": "writing-map",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@energetic-ai/core": "0.2.0",
+    "@energetic-ai/embeddings": "0.2.0",
+    "@energetic-ai/model-embeddings-en": "0.2.0",
+    "umap-js": "1.4.0"
+  }
+}

@@ -6,8 +6,8 @@ import Image from "next/image";
 import { MobileMenu } from "./mobile-menu";
 
 const links = [
-  { label: "Projects", home: "#projects", other: "/#projects" },
-  { label: "Blog", home: "#blog", other: "/blog" },
+  { label: "Work", home: "#work", other: "/#work" },
+  { label: "Blog", home: "/blog", other: "/blog" },
   { label: "About", home: "#about", other: "/about" },
 ];
 

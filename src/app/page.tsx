@@ -1,29 +1,22 @@
 import { sanityFetch } from "@/lib/sanity/client";
-import { featuredProjectQuery, otherProjectsQuery, recentPostsQuery, authorBioQuery } from "@/lib/sanity/queries";
+import { workQuery, authorBioQuery } from "@/lib/sanity/queries";
 import { Nav } from "@/components/nav";
 import { Footer } from "@/components/footer";
 import { Hero } from "@/components/home/hero";
-import { FeaturedProject } from "@/components/home/featured-project";
-import { RecentWriting } from "@/components/home/recent-writing";
+import { SectionLabel } from "@/components/section-label";
+import { WorkIndex } from "@/components/work-index";
+import type { WorkEntry } from "@/lib/work";
+import { dotsFor } from "@/lib/writing-map";
 import { AboutSnippet } from "@/components/home/about-snippet";
 
-type FeaturedProjectData = {
-  title: string; slug: { current: string }; description: string;
-  techStack: string[]; links?: { live?: string; github?: string };
-  image?: { asset: { _ref: string } };
-} | null;
-
-type OtherProject = { title: string; slug: { current: string }; description: string };
-type RecentPost = { title: string; slug: { current: string }; excerpt: string; publishedAt: string; image?: { asset: { _ref: string } } };
 type AuthorBio = { bio: string; socialLinks?: { github?: string; linkedin?: string; email?: string } } | null;
 
 export default async function Home() {
-  const [project, otherProjects, posts, author] = await Promise.all([
-    sanityFetch<FeaturedProjectData>({ query: featuredProjectQuery, tags: ["project"] }),
-    sanityFetch<OtherProject[]>({ query: otherProjectsQuery, tags: ["project"] }),
-    sanityFetch<RecentPost[]>({ query: recentPostsQuery, tags: ["post"] }),
+  const [work, author] = await Promise.all([
+    sanityFetch<WorkEntry[]>({ query: workQuery, tags: ["post", "project"] }),
     sanityFetch<AuthorBio>({ query: authorBioQuery, tags: ["author"] }),
   ]);
+  const entries = work || [];
 
   return (
     <>
@@ -56,8 +49,12 @@ export default async function Home() {
           }}
         />
         <Hero />
-        <FeaturedProject project={project} otherProjects={otherProjects || []} />
-        <RecentWriting posts={posts || []} />
+        <section id="work" className="py-16 px-6 border-b border-divider scroll-mt-14">
+          <div className="mx-auto max-w-[1200px]">
+            <SectionLabel>Work</SectionLabel>
+            <WorkIndex entries={entries} dots={dotsFor(entries)} />
+          </div>
+        </section>
         <AboutSnippet bio={author?.bio ?? null} />
       </main>
       <Footer />

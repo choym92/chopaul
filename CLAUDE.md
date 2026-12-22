@@ -19,7 +19,7 @@ Personal portfolio and blog site for Youngmin Cho at chopaul.com (www.chopaul.co
 ```
 src/
 ├── app/                    # App Router pages & routes
-│   ├── page.tsx            # Home (hero, featured project, recent writing, about snippet)
+│   ├── page.tsx            # Home (hero, writing map + one list of posts and projects, about snippet)
 │   ├── layout.tsx          # Root layout (Inter + Geist Mono fonts, analytics)
 │   ├── globals.css         # CSS variables & Tailwind theme
 │   ├── blog/               # Blog listing + [slug] detail
@@ -39,6 +39,7 @@ src/
 │   ├── footer.tsx          # Footer with social links
 │   ├── section-label.tsx   # Section heading component
 │   ├── portable-text.tsx   # Rich text renderer with code highlighting
+│   ├── work-index.tsx      # Writing map + dated list (home and /blog)
 │   └── home/               # Home page section components
 └── lib/
     ├── utils.ts            # Helpers (date formatting, reading time)
@@ -122,3 +123,7 @@ These defaults are optimized for AI coding agents (and humans) working on apps t
   needed. Always curl https://ai-gateway.vercel.sh/v1/models first; never trust model IDs from memory
 - For durable agent loops or untrusted code: use Workflow (pause/resume/state) + Sandbox; use Vercel MCP for secure infra access
 <!-- VERCEL BEST PRACTICES END -->
+
+## Writing map
+
+The map on the home page and /blog is precomputed in `src/data/writing-map.json`: one dot per paragraph, placed by its text embedding (Universal Sentence Encoder Lite) and UMAP. After publishing a new post or project, regenerate it with `cd scripts/writing-map && npm install && npm run build`, add the short name and color in `src/lib/work.ts`, and commit. A post without dots still shows in the list.
