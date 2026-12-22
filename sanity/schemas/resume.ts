@@ -5,6 +5,7 @@ export const resume = defineType({
   title: "Resume",
   type: "document",
   fields: [
+    defineField({ name: "summary", type: "text", rows: 3 }),
     defineField({
       name: "experience",
       type: "array",
@@ -62,6 +63,23 @@ export const resume = defineType({
       name: "projects",
       type: "array",
       of: [{ type: "reference", to: [{ type: "project" }] }],
+      description: "Shown only when Project Entries is empty",
+    }),
+    defineField({
+      name: "projectEntries",
+      type: "array",
+      description: "Projects written the way they appear on the resume",
+      of: [
+        {
+          type: "object",
+          fields: [
+            defineField({ name: "title", type: "string", validation: (r) => r.required() }),
+            defineField({ name: "url", type: "url" }),
+            defineField({ name: "description", type: "blockContent" }),
+          ],
+          preview: { select: { title: "title", subtitle: "url" } },
+        },
+      ],
     }),
   ],
   preview: { prepare: () => ({ title: "Resume" }) },

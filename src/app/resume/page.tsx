@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 };
 
 type ResumeData = {
+  summary?: string;
   experience?: {
     company: string;
     role: string;
@@ -28,28 +29,35 @@ type ResumeData = {
   }[];
   skills?: { category: string; items: string[] }[];
   projects?: { title: string; slug: { current: string }; description: string }[];
+  projectEntries?: { title: string; url?: string; description?: unknown[] }[];
 } | null;
 
 type ResumePdfData = {
   resumeUrl?: string;
 } | null;
 
-function formatYear(date: string) {
-  return new Date(date).getFullYear().toString();
+const MONTHS = [
+  "Jan.", "Feb.", "Mar.", "Apr.", "May", "June",
+  "July", "Aug.", "Sept.", "Oct.", "Nov.", "Dec.",
+];
+
+// Sanity dates are date-only strings, so read them in UTC to avoid day shifts.
+function formatMonthYear(date: string) {
+  const d = new Date(date);
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
 function formatEducationDates(startDate?: string, endDate?: string) {
-  // No start date means an in-progress degree: show only the expected graduation.
   if (!startDate) {
+    // Only a graduation date: mark it as expected while it is still ahead.
     if (!endDate) return "Present";
-    const date = new Date(endDate);
-    const month = date.toLocaleDateString("en-US", {
-      month: "short",
-      timeZone: "UTC",
-    });
-    return `Expected ${month}. ${date.getUTCFullYear()}`;
+    const expected = new Date(endDate) > new Date();
+    return `${expected ? "Expected " : ""}${formatMonthYear(endDate)}`;
   }
-  return `${formatYear(startDate)} \u2013 ${endDate ? formatYear(endDate) : "Present"}`;
+  const startYear = new Date(startDate).getUTCFullYear();
+  if (!endDate) return `${startYear} \u2013 Present`;
+  const endYear = new Date(endDate).getUTCFullYear();
+  return startYear === endYear ? `${endYear}` : `${startYear} \u2013 ${endYear}`;
 }
 
 export default async function ResumePage() {
@@ -81,6 +89,18 @@ export default async function ResumePage() {
           )}
         </div>
 
+        {/* Summary */}
+        {resume?.summary && (
+          <section className="mb-12">
+            <h2 className="text-text-primary text-lg font-light mb-6">
+              Summary
+            </h2>
+            <p className="text-text-secondary text-sm leading-relaxed">
+              {resume.summary}
+            </p>
+          </section>
+        )}
+
         {/* Experience */}
         {resume?.experience && resume.experience.length > 0 && (
           <section className="mb-12">
@@ -95,8 +115,8 @@ export default async function ResumePage() {
                       {job.role}
                     </h3>
                     <span className="text-text-faint text-xs whitespace-nowrap">
-                      {formatYear(job.startDate)} &ndash;{" "}
-                      {job.endDate ? formatYear(job.endDate) : "Present"}
+                      {formatMonthYear(job.startDate)} &ndash;{" "}
+                      {job.endDate ? formatMonthYear(job.endDate) : "Present"}
                     </span>
                   </div>
                   <p className="text-text-muted text-xs mb-2">{job.company}</p>
@@ -164,7 +184,39 @@ export default async function ResumePage() {
         )}
 
         {/* Projects */}
-        {resume?.projects && resume.projects.length > 0 && (
+        {resume?.projectEntries && resume.projectEntries.length > 0 ? (
+          <section>
+            <h2 className="text-text-primary text-lg font-light mb-6">
+              Projects
+            </h2>
+            <div className="space-y-8">
+              {resume.projectEntries.map((entry, i) => (
+                <div key={i}>
+                  <div className="flex items-baseline justify-between gap-4 mb-1">
+                    <h3 className="text-text-primary text-sm font-medium">
+                      {entry.title}
+                    </h3>
+                    {entry.url && (
+                      <a
+                        href={entry.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-text-faint text-xs whitespace-nowrap hover:text-text-primary transition-colors"
+                      >
+                        {new URL(entry.url).hostname}
+                      </a>
+                    )}
+                  </div>
+                  {entry.description && (
+                    <div className="text-text-secondary text-sm">
+                      <PortableText value={entry.description} />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : resume?.projects && resume.projects.length > 0 ? (
           <section>
             <h2 className="text-text-primary text-lg font-light mb-6">
               Projects
@@ -186,7 +238,7 @@ export default async function ResumePage() {
               ))}
             </div>
           </section>
-        )}
+        ) : null}
       </main>
       <Footer />
     </>

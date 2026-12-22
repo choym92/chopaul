@@ -95,7 +95,7 @@ npm run lint     # ESLint
 - **post**: title, slug, excerpt, body, publishedAt, tags, image
 - **project**: title, slug, featured, description, body, techStack, links, image, order
 - **author**: name, title, bio, fullBio, image, socialLinks, skills, nowContent, resumePdf
-- **resume**: experience[], education[], skills[], projects (references)
+- **resume**: summary, experience[], education[], skills[], projectEntries[], projects (references, used only when projectEntries is empty)
 - **block-content**: h2/h3/normal/blockquote, bold/italic/code/link marks, image/code/callout types
 
 <!-- VERCEL BEST PRACTICES START -->

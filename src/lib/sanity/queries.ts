@@ -47,7 +47,7 @@ export const aboutQuery = `
 // Resume
 export const resumeQuery = `
   *[_type == "resume"][0] {
-    experience, education, skills,
+    summary, experience, education, skills, projectEntries,
     projects[]-> { title, slug, description }
   }
 `;
