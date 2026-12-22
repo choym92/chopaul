@@ -12,6 +12,16 @@ const nextConfig: NextConfig = {
     ],
   },
   transpilePackages: ["sanity"],
+  async redirects() {
+    return [
+      // Short addresses for print (resume)
+      {
+        source: "/kalman",
+        destination: "/blog/i-wanted-jarvis",
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {
