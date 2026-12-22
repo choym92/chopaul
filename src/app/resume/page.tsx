@@ -23,7 +23,7 @@ type ResumeData = {
   education?: {
     institution: string;
     degree: string;
-    startDate: string;
+    startDate?: string;
     endDate?: string;
   }[];
   skills?: { category: string; items: string[] }[];
@@ -36,6 +36,20 @@ type ResumePdfData = {
 
 function formatYear(date: string) {
   return new Date(date).getFullYear().toString();
+}
+
+function formatEducationDates(startDate?: string, endDate?: string) {
+  // No start date means an in-progress degree: show only the expected graduation.
+  if (!startDate) {
+    if (!endDate) return "Present";
+    const date = new Date(endDate);
+    const month = date.toLocaleDateString("en-US", {
+      month: "short",
+      timeZone: "UTC",
+    });
+    return `Expected ${month}. ${date.getUTCFullYear()}`;
+  }
+  return `${formatYear(startDate)} \u2013 ${endDate ? formatYear(endDate) : "Present"}`;
 }
 
 export default async function ResumePage() {
@@ -111,8 +125,7 @@ export default async function ResumePage() {
                       {edu.degree}
                     </h3>
                     <span className="text-text-faint text-xs whitespace-nowrap">
-                      {formatYear(edu.startDate)} &ndash;{" "}
-                      {edu.endDate ? formatYear(edu.endDate) : "Present"}
+                      {formatEducationDates(edu.startDate, edu.endDate)}
                     </span>
                   </div>
                   <p className="text-text-muted text-xs">{edu.institution}</p>

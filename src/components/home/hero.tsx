@@ -17,7 +17,7 @@ export function Hero() {
         </div>
         <div className="hidden md:block w-[320px] h-[400px] relative flex-shrink-0 mb-8 rounded-2xl overflow-hidden">
           <Image
-            src="/profile.jpeg"
+            src="/profile-cafe.jpg"
             alt="Youngmin Cho"
             fill
             className="object-cover"
