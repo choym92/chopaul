@@ -5,6 +5,8 @@ export type WorkEntry = {
   description?: string;
   date: string;
   tags?: string[];
+  image?: string; // cover from Sanity, or the first video's poster under public/
+  imageRatio?: number; // width / height, only for Sanity covers
 };
 
 export type MapDot = {

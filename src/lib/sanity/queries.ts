@@ -8,7 +8,9 @@ export const workQuery = `
     "slug": slug.current,
     "description": coalesce(excerpt, description),
     "date": coalesce(publishedAt, date, _createdAt),
-    "tags": coalesce(tags, techStack)
+    "tags": coalesce(tags, techStack),
+    "image": coalesce(image.asset->url, body[_type == "media" && defined(poster)][0].poster),
+    "imageRatio": image.asset->metadata.dimensions.aspectRatio
   } | order(date desc)
 `;
 

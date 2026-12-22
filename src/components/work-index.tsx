@@ -17,6 +17,23 @@ function paragraphHref(entry: WorkEntry, dot: MapDot) {
   return `${hrefFor(entry)}#:~:text=${encodeURIComponent(start).replace(/-/g, "%2D")}`;
 }
 
+function Thumbnail({ entry }: { entry: WorkEntry }) {
+  if (!entry.image) return null;
+  const fromSanity = entry.image.startsWith("https://cdn.sanity.io/");
+  const isLogo = (entry.imageRatio ?? 1) > 2.5; // very wide pictures are logos: show them whole
+  const size = isLogo ? "w=400" : "w=400&h=266&fit=crop";
+  return (
+    <div className="w-[88px] md:w-[180px] aspect-[3/2] border border-border overflow-hidden bg-white">
+      <img
+        src={fromSanity ? `${entry.image}?${size}&auto=format` : entry.image}
+        alt=""
+        loading="lazy"
+        className={`w-full h-full ${isLogo ? "object-contain p-2 md:p-4" : "object-cover object-top"}`}
+      />
+    </div>
+  );
+}
+
 function WorkMap({
   entries,
   map: { dots, labels },
@@ -177,12 +194,15 @@ export function WorkIndex({ entries, map }: { entries: WorkEntry[]; map: Writing
               href={hrefFor(entry)}
               onMouseEnter={() => setActive({ slug: entry.slug })}
               onMouseLeave={() => setActive(null)}
-              className="group grid md:grid-cols-[150px_minmax(0,720px)] gap-x-6 gap-y-2 py-7"
+              className="group grid grid-cols-[minmax(0,1fr)_auto] md:grid-cols-[150px_minmax(0,1fr)_180px] gap-x-6 md:gap-x-8 gap-y-2 py-7"
             >
-              <time dateTime={entry.date} className="font-mono text-xs text-text-muted md:pt-1.5">
+              <time
+                dateTime={entry.date}
+                className="font-mono text-xs text-text-muted col-span-2 md:col-span-1 md:pt-1.5"
+              >
                 {formatDate(entry.date)}
               </time>
-              <div>
+              <div className="md:max-w-[720px]">
                 <h2 className="text-text-primary text-lg font-medium leading-snug group-hover:underline underline-offset-4 decoration-1">
                   {entry.title}
                 </h2>
@@ -205,6 +225,7 @@ export function WorkIndex({ entries, map }: { entries: WorkEntry[]; map: Writing
                   {entry.tags?.slice(0, 5).map((tag) => <span key={tag}>{tag}</span>)}
                 </div>
               </div>
+              <Thumbnail entry={entry} />
             </a>
           </li>
         ))}
