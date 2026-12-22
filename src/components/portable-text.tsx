@@ -59,6 +59,43 @@ function SanityImage({ value }: { value: { asset: { _ref: string }; alt?: string
   );
 }
 
+type SiteMediaValue = {
+  src?: string;
+  poster?: string;
+  alt?: string;
+  caption?: string;
+  width?: number;
+  height?: number;
+  displayWidth?: number;
+};
+
+function SiteMedia({ value }: { value: SiteMediaValue }) {
+  const { src, poster, alt, caption, width = 720, height = 720, displayWidth = 720 } = value;
+  if (!src?.startsWith("/blog/")) return null;
+  const isVideo = /\.(mp4|webm)$/i.test(src);
+  return (
+    <figure className="my-7" style={{ maxWidth: displayWidth }}>
+      {isVideo ? (
+        <video
+          controls
+          playsInline
+          preload="metadata"
+          poster={poster}
+          width={width}
+          height={height}
+          aria-label={alt}
+          className="w-full h-auto rounded-lg"
+        >
+          <source src={src} type={src.toLowerCase().endsWith(".webm") ? "video/webm" : "video/mp4"} />
+        </video>
+      ) : (
+        <Image src={src} alt={alt || ""} width={width} height={height} className="w-full h-auto rounded-lg" />
+      )}
+      {caption && <figcaption className="mt-2 text-sm text-text-muted">{caption}</figcaption>}
+    </figure>
+  );
+}
+
 const components: PortableTextComponents = {
   block: {
     h2: ({ children }) => <h2 className="text-text-primary text-2xl font-medium mt-12 mb-5">{children}</h2>,
@@ -77,6 +114,7 @@ const components: PortableTextComponents = {
     code: CodeBlock,
     callout: Callout,
     image: SanityImage,
+    media: SiteMedia,
   },
 };
 
