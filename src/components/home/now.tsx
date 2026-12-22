@@ -1,7 +1,26 @@
 type Span = { text?: string; marks?: string[] };
-type Block = { _type: string; _key?: string; children?: Span[] };
+type MarkDef = { _key: string; _type: string; href?: string };
+type Block = { _type: string; _key?: string; children?: Span[]; markDefs?: MarkDef[] };
 
 const plain = (spans: Span[] = []) => spans.map((span) => span.text ?? "").join("").trim();
+
+function Text({ spans = [], markDefs = [] }: { spans?: Span[]; markDefs?: MarkDef[] }) {
+  return spans.map((span, i) => {
+    const href = markDefs.find((mark) => mark._type === "link" && span.marks?.includes(mark._key))?.href;
+    if (!href) return <span key={i}>{span.text}</span>;
+    return (
+      <a
+        key={i}
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="text-text-primary underline underline-offset-2"
+      >
+        {span.text}
+      </a>
+    );
+  });
+}
 
 // Shows the "Now" text from /about under the hero. A paragraph that opens in bold
 // becomes a column with that bold text as its heading.
@@ -23,7 +42,7 @@ export function Now({ content }: { content: unknown[] | null }) {
             key={block._key ?? i}
             className="text-text-primary text-xl md:text-2xl leading-snug max-w-[760px] mb-4 text-pretty"
           >
-            {plain(block.children)}
+            <Text spans={block.children} markDefs={block.markDefs} />
           </p>
         ))}
         {topics.length > 0 && (
@@ -34,7 +53,7 @@ export function Now({ content }: { content: unknown[] | null }) {
                   {plain(block.children?.slice(0, 1)).replace(/\.$/, "")}
                 </h2>
                 <p className="text-text-secondary text-sm leading-relaxed">
-                  {plain(block.children?.slice(1))}
+                  <Text spans={block.children?.slice(1)} markDefs={block.markDefs} />
                 </p>
               </div>
             ))}
@@ -42,7 +61,7 @@ export function Now({ content }: { content: unknown[] | null }) {
         )}
         {rest.map((block, i) => (
           <p key={block._key ?? i} className="text-text-secondary text-sm leading-relaxed mt-10">
-            {plain(block.children)}
+            <Text spans={block.children} markDefs={block.markDefs} />
           </p>
         ))}
       </div>
