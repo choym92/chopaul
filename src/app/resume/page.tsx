@@ -81,12 +81,11 @@ type ProjectEntry = {
 // the one here, so this can be deleted once the entry is added in the Studio.
 const LOCAL_PROJECT_ENTRIES: ProjectEntry[] = [
   {
-    title: "Self-Tuning Rover: Physical AI Agent",
-    url: "https://www.chopaul.com/blog/i-wanted-jarvis",
-    linkLabel: "Blog post",
-    description: paragraphs("rover", [
-      "A wheeled robot you talk to: it recognizes its owner by face, localizes and navigates with SLAM and an extended Kalman filter, and holds a spoken conversation. Person detection and face recognition run as TensorRT FP16 engines on an 8 GB Jetson GPU; speech and a Gemma LLM run locally on a Mac mini.",
-      "A memory layer is the foundation for self-improvement. In progress: the agent proposes edits to its own prompt, tools, memory and controller gains, and each edit is kept or reverted by replaying the robot\u2019s logs.",
+    title: "Kalman: Physical AI Robot",
+    url: "https://www.chopaul.com/kalman",
+    linkLabel: "chopaul.com/kalman",
+    description: paragraphs("kalman", [
+      "A six-wheeled robot that talks, drives, remembers, and pretends to have a conscious mind: SLAM, sensor fusion, state estimation, A* motion planning, and PID control to drive; speech-to-text, an LLM harness with tools and memory, and text-to-speech to talk.",
     ]),
   },
 ];
